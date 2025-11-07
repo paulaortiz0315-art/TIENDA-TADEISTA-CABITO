@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Tienda TADEISTA</title>
+  <meta name="description" content="Tienda oficial TADEISTA con productos de la Universidad Jorge Tadeo Lozano."/>
+  <style>
+    :root{
+      --bg:#f4f5f7;
+      --panel:#ffffff;
+      --card:#e9edf5;
+      --text:#002f6c;
+      --muted:#444;
+      --accent:#0033A0;
+      --ok:#007BFF;
+      --warn:#B21E35;
+      --info:#8B1C1C;
+      --border:#ccd2e3;
+    }
+    *{box-sizing:border-box}
+    body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px}
+    header{background:var(--accent);color:#fff;padding:20px;border-radius:12px;margin-bottom:20px}
+    h1{margin:0 0 8px} p{margin:4px 0 0;color:#e0e0e0}
+    select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+    #productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .producto{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+    .producto img{width:100%;height:240px;object-fit:cover;border-radius:8px}
+    .producto h3{margin:10px 0 6px;font-size:1.1em}
+    .button{background:var(--ok);border:none;color:#fff;padding:10px;border-radius:8px;cursor:pointer}
+    .carrito{background:var(--panel);padding:18px;border-radius:12px;margin-top:26px;border:1px solid var(--border)}
+    #lista-carrito{list-style:none;padding:0;margin:10px 0 0}
+    #lista-carrito li{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{border:1px solid var(--border);background:transparent;color:var(--accent);border-radius:6px;padding:4px 8px;cursor:pointer}
+    .remove{background:var(--warn);color:#fff;border:none;border-radius:6px;padding:6px 10px;cursor:pointer}
+    .totales p{margin:6px 0}.totales .total{font-size:18px}
+    .acciones{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    .vaciar{background:var(--warn);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .finalizar{background:var(--accent);color:#fff;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .pago{margin-top:16px;background:var(--card);padding:12px;border-radius:10px}
+    .hint{background:#f0f2f8;border:1px dashed var(--border);padding:10px;border-radius:8px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tienda TADEISTA</h1>
+    <p>Ropa y accesorios oficiales de la Universidad Jorge Tadeo Lozano</p>
+    <div class="filtros">
+      <label for="categoria">Filtrar por categoría:</label>
+      <select id="categoria">
+        <option value="todos">Todos</option>
+        <option value="Ropa">Ropa</option>
+        <option value="Accesorios">Accesorios</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="productos" aria-live="polite"></section>
+
+    <section class="carrito" aria-label="Carrito de compras">
+      <h2>🛒 Carrito</h2>
+      <p><strong>Productos en carrito: <span id="cantidad-carrito">0</span></strong></p>
+      <ul id="lista-carrito"></ul>
+
+      <div class="totales">
+        <p>Subtotal: <strong id="subtotal-text">$0</strong></p>
+        <p>Descuento: <strong id="descuento-text">$0</strong></p>
+        <p>Impuestos: <strong id="impuestos-text">$0</strong></p>
+        <p class="total">Total: <strong id="total-text">$0</strong></p>
+      </div>
+
+      <div class="acciones">
+        <button id="btn-vaciar" class="vaciar">🧼 Vaciar</button>
+        <button id="btn-finalizar" class="finalizar">✅ Finalizar</button>
+      </div>
+
+      <div class="pago">
+        <h3>💳 Pago</h3>
+        <div id="paypal-button-container" style="display:none;margin-top:10px"></div>
+        <p class="hint">⚠️ Modo sandbox activo (usa tu Client ID de prueba).</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=COP"></script>
+  <script>
+    const MONEDA='COP', LOCALE='es-CO', TAX_RATE=0.00, DESCUENTO=0.00;
+    const productos=[
+      {id:1,nombre:"Hoodie Vinotinto TADEISTA",precio:95000,categoria:"Ropa",img:"https://i.postimg.cc/jqbZB4Bh/Generated-Image-November-07-2025-2-39PM.png"},
+      {id:2,nombre:"Buso sin mangas con capota TADEISTA",precio:85000,categoria:"Ropa",img:"https://i.postimg.cc/pXcL4s19/unnamed-1.jpg"},
+      {id:3,nombre:"Gorra Azul TADEISTA",precio:55000,categoria:"Accesorios",img:"https://i.postimg.cc/CKW7JGp9/ba40cb1a-36b7-45cd-8e4b-2bf1dc65558d.png"},
+      {id:4,nombre:"Chaleco Azul TADEISTA",precio:120000,categoria:"Ropa",img:"https://i.postimg.cc/dthV8rnx/22ceeaea-06c4-4e6b-a021-63645831a6fd.png"}
+    ];
+
+    let carrito=new Map();
+    const el={
+      contProds:document.getElementById('productos'),
+      lista:document.getElementById('lista-carrito'),
+      subtotal:document.getElementById('subtotal-text'),
+      descuento:document.getElementById('descuento-text'),
+      impuestos:document.getElementById('impuestos-text'),
+      total:document.getElementById('total-text'),
+      cantidad:document.getElementById('cantidad-carrito'),
+      select:document.getElementById('categoria'),
+      paypal:document.getElementById('paypal-button-container')
+    };
+    const money=new Intl.NumberFormat(LOCALE,{style:'currency',currency:MONEDA});
+
+    function renderProductos(lista){
+      el.contProds.innerHTML='';
+      lista.forEach(p=>{
+        const card=document.createElement('article');
+        card.className='producto';
+        card.innerHTML=`
+          <img src="${p.img}" alt="${p.nombre}">
+          <h3>${p.nombre}</h3>
+          <p><strong>${money.format(p.precio)}</strong></p>
+          <button class="button" data-add="${p.id}">Agregar al carrito</button>`;
+        el.contProds.appendChild(card);
+      });
+    }
+
+    function filtrar(){
+      const sel=el.select.value;
+      const data=sel==='todos'?productos:productos.filter(p=>p.categoria===sel);
+      renderProductos(data);
+    }
+
+    function persist(){localStorage.setItem('carrito',JSON.stringify([...carrito]));}
+    function load(){const d=localStorage.getItem('carrito');if(d)carrito=new Map(JSON.parse(d));}
+
+    function totales(){
+      const subtotal=[...carrito.values()].reduce((a,i)=>a+i.precio*i.cantidad,0);
+      const desc=Math.min(DESCUENTO,subtotal);
+      const base=subtotal-desc;
+      const impuestos=+(base*TAX_RATE).toFixed(2);
+      const total=base+impuestos;
+      const cantidad=[...carrito.values()].reduce((a,i)=>a+i.cantidad,0);
+      return{subtotal,desc,impuestos,total,cantidad};
+    }
+
+    function pintarCarrito(){
+      el.lista.innerHTML='';
+      carrito.forEach(it=>{
+        const li=document.createElement('li');
+        li.innerHTML=`
+          <span>${it.nombre} — ${money.format(it.precio)}</span>
+          <div class="qty">
+            <button data-dec="${it.id}">−</button>
+            <span>${it.cantidad}</span>
+            <button data-inc="${it.id}">+</button>
+            <button class="remove" data-del="${it.id}">❌</button>
+          </div>`;
+        el.lista.appendChild(li);
+      });
+      const {subtotal,desc,impuestos,total,cantidad}=totales();
+      el.subtotal.textContent=money.format(subtotal);
+      el.descuento.textContent=money.format(desc);
+      el.impuestos.textContent=money.format(impuestos);
+      el.total.textContent=money.format(total);
+      el.cantidad.textContent=cantidad;
+      el.paypal.style.display=total>0?'block':'none';
+      renderPayPal(total);
+    }
+
+    function add(id){const p=productos.find(x=>x.id===id);const it=carrito.get(id);if(it)it.cantidad++;else carrito.set(id,{...p,cantidad:1});persist();pintarCarrito();}
+    function dec(id){const it=carrito.get(id);if(!it)return;it.cantidad--;if(it.cantidad<=0)carrito.delete(id);persist();pintarCarrito();}
+    function del(id){carrito.delete(id);persist();pintarCarrito();}
+
+    function renderPayPal(total){
+      if(!window.paypal)return;
+      el.paypal.innerHTML='';
+      paypal.Buttons({
+        style:{layout:'vertical'},
+        createOrder:(data,actions)=>actions.order.create({purchase_units:[{amount:{value:total.toFixed(2),currency_code:MONEDA}}]}),
+        onApprove:(data,actions)=>actions.order.capture().then(d=>{
+          alert(`¡Gracias ${d?.payer?.name?.given_name||'Tadeísta'}! Pago aprobado.`);
+          carrito.clear();persist();pintarCarrito();
+        })
+      }).render('#paypal-button-container');
+    }
+
+    document.addEventListener('click',e=>{
+      const a=e.target.closest('[data-add]');if(a)add(+a.dataset.add);
+      const i=e.target.closest('[data-inc]');if(i)add(+i.dataset.inc);
+      const d=e.target.closest('[data-dec]');if(d)dec(+d.dataset.dec);
+      const r=e.target.closest('[data-del]');if(r)del(+r.dataset.del);
+    });
+    el.select.addEventListener('change',filtrar);
+    document.getElementById('btn-vaciar').addEventListener('click',()=>{if(confirm('¿Vaciar carrito?')){carrito.clear();persist();pintarCarrito();}});
+    document.getElementById('btn-finalizar').addEventListener('click',()=>{if(carrito.size===0)return alert('Carrito vacío');alert('Pedido confirmado (simulado)');carrito.clear();persist();pintarCarrito();});
+
+    (function init(){load();filtrar();pintarCarrito();})();
+  </script>
+</body>
+</html>
+
